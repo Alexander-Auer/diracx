@@ -302,11 +302,14 @@ class DirectorSubmissionsDB(BaseSQLDB):
         )
         return [dict(row._mapping) for row in await self.conn.execute(stmt)]
 
-    async def count_active(self, queue: str) -> dict[SubmissionStatus, int]:
+    async def count_active(
+        self, queue: str, kind: str | None = None
+    ) -> dict[SubmissionStatus, int]:
         """Count a queue's submissions that are not final, by status.
 
         Args:
             queue: The queue.
+            kind: Only submissions of this kind (``pilot``, ``push``), or all.
 
         Returns:
             The count of each status present.
@@ -319,6 +322,8 @@ class DirectorSubmissionsDB(BaseSQLDB):
             )
             .group_by(DirectorSubmissions.status)
         )
+        if kind is not None:
+            stmt = stmt.where(DirectorSubmissions.kind == kind)
         return {
             SubmissionStatus(status): count
             for status, count in await self.conn.execute(stmt)

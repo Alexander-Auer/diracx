@@ -43,6 +43,11 @@ diracx-tasks = "diracx.tasks.task_run:main"
 [project.entry-points."diracx.tasks.jobs"]
 CleanSandboxStoreTask = "diracx.tasks.jobs:CleanSandboxStoreTask"
 
+[project.entry-points."diracx.tasks.director"]
+DirectorTickTask = "diracx.tasks.director:DirectorTickTask"
+DirectorGroupCycleTask = "diracx.tasks.director:DirectorGroupCycleTask"
+DirectorQueueCycleTask = "diracx.tasks.director:DirectorQueueCycleTask"
+
 [project.entry-points."diracx.tasks.transformations"]
 DummyComputeBackendMonitorTask = "diracx.tasks.transformations:DummyComputeBackendMonitorTask"
 DummyComputeBackendTask = "diracx.tasks.transformations:DummyComputeBackendTask"
