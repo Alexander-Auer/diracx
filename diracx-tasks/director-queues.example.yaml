@@ -1,0 +1,63 @@
+# The director's queue list, for the interCEde integration stacks.
+#
+# Point DiracX at it with DIRACX_DIRECTOR_QUEUES_FILE. Relative paths are
+# relative to this file: the credentials below are those the stacks write when
+# they start, in the intercede-for-diracx worktree next to this repository:
+#
+#   cd ../intercede-for-diracx
+#   BACKEND_VERSION=latest docker compose -f tests/integration/stacks/htcondor/compose.yml up --wait
+#   docker compose -f tests/integration/stacks/slurm/compose.yml up --wait
+#
+# Credentials are named, never written here: they are read from disk at every
+# CE call, so a stack restarted with new credentials needs no change here.
+# Schema: diracx.core.models.director.QueuesFile.
+
+groups:
+  campus:
+    description: Sites running an HTCondor-CE
+    sites: [LCG.HTCondorTest.nl]
+  hpc:
+    description: A Slurm cluster reached over SSH
+    sites: [HPC.SlurmTest.nl]
+
+queues:
+  - name: htcondor-test
+    site: LCG.HTCondorTest.nl
+    group: campus
+    vo: diracAdmin
+    modes: [pilot, push]
+    limits: {max_total: 6, max_waiting: 3, max_per_cycle: 2}
+    resources: {wall_time_s: 600}
+    backend:                        # exactly the stack's [backend] section
+      kind: htcondor-ce
+      endpoint: "127.0.0.1:9619"
+      schedd: "htcondor-ce@backend"
+    credential:
+      type: token
+      path: ../../intercede-for-diracx/tests/integration/stacks/htcondor/credentials/htcondor
+    pilot_bundle: placeholder
+
+  - name: slurm-test
+    site: HPC.SlurmTest.nl
+    group: hpc
+    vo: diracAdmin
+    modes: [pilot, push]
+    limits: {max_total: 4, max_waiting: 2, max_per_cycle: 1}
+    backend:
+      kind: batch
+      transport: ssh
+      scheduler: slurm
+      host: "127.0.0.1"
+      port: 2222
+      user: dirac
+    credential:
+      type: ssh-key
+      # Under the compose folder (slurm), not the stack id (ssh-slurm); holds
+      # id_ed25519 and known_hosts, both renewed at every start of the stack
+      path: ../../intercede-for-diracx/tests/integration/stacks/slurm/credentials/ssh-slurm
+    pilot_bundle: placeholder
+
+pilot_bundles:
+  placeholder:
+    script: builtin:placeholder
+    environment: {PILOT_SLEEP: "20", PILOT_OFFLINE: "1"}
