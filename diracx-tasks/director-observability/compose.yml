@@ -1,0 +1,55 @@
+# A local OpenTelemetry collector, Prometheus and Grafana for the director
+# (and the rest of DiracX), with the dashboards of diracx-charts provisioned.
+#
+#   docker compose -f diracx-tasks/director-observability/compose.yml up -d --wait
+#
+# Then start local-start *without* --otel, with the variables of README.md.
+# Grafana: http://localhost:3000 (anonymous admin, local use only).
+# Prometheus: http://localhost:9090.
+#
+# DIRACX_DASHBOARDS is the folder of dashboards to provision; by default the
+# diracx-charts checkout next to this repository.
+
+name: diracx-director-observability
+
+services:
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4317:4317"   # OTLP gRPC, where DiracX sends
+      - "127.0.0.1:4318:4318"   # OTLP HTTP
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=2d
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/ready"]
+      interval: 5s
+      retries: 20
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ${DIRACX_DASHBOARDS:-../../../diracx-charts/diracx/dashboards}:/var/lib/grafana/dashboards/diracx:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/api/health"]
+      interval: 5s
+      retries: 20

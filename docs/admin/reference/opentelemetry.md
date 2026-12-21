@@ -149,6 +149,37 @@ and events:
 A failed task has the `ERROR` status and an `exception` event with the traceback. A cancelled task has neither, and is not counted in `tasks_failed_total`.
 On lock contention, a `task.retry_scheduled` event (`task.retry.reason=lock_contention`) is added.
 
+### Director
+
+Emitted by the worker running a `director:DirectorQueueCycleTask`, as children of its `task.execute` span.
+
+| Span                   | Kind     | Description                                                                          |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `director.queue_cycle` | INTERNAL | One cycle of one queue                                                               |
+| `director.monitor`     | INTERNAL | Status of the active submissions asked to the CE. Child of `director.queue_cycle`    |
+| `director.finish`      | INTERNAL | Output of finished submissions fetched and purged at the CE                          |
+| `director.submit`      | INTERNAL | New pilots and push jobs submitted                                                   |
+| `intercede.get_status` | INTERNAL | One status call to the CE, for a batch of handles. Child of `director.monitor`       |
+| `intercede.purge`      | INTERNAL | One purge call to the CE, for a batch of handles. Child of `director.finish`         |
+| `intercede.submit`     | INTERNAL | One submission call to the CE, for the copies of one job. Child of `director.submit` |
+
+**`director.queue_cycle`** attributes:
+
+| Attribute                                                     | Description                                                                |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `diracx.director.queue`, `diracx.director.group`, `diracx.vo` | The queue, its director group and its VO                                   |
+| `diracx.director.site`                                        | The DIRAC site of the queue                                                |
+| `diracx.director.modes`                                       | `pilot`, `push` or both                                                    |
+| `diracx.director.backed_off`                                  | `true` if the queue was skipped because of an earlier CE failure           |
+| `diracx.director.submitted`, `diracx.director.refused`        | Copies submitted, and refused by the CE, during the cycle                  |
+| `diracx.director.changed`, `diracx.director.purged`           | Submissions whose status changed, and submissions purged, during the cycle |
+| `diracx.director.room`                                        | Free places left on the queue after the cycle                              |
+| `diracx.director.error`                                       | Why the cycle stopped early, if it did (truncated to 255 characters)       |
+
+**`intercede.*`** attributes: `diracx.director.queue`, and `diracx.director.handles`, the number of handles or copies in the call.
+A call which fails as a whole has the `ERROR` status and the `error.type` attribute (the interCEde error class, e.g. `ResourceUnavailableError`).
+No span or attribute carries a job ID, a pilot stamp, a CE handle or a secret.
+
 ### Logs
 
 The log records of the DiracX and extension loggers (and of the `uvicorn` ones in the API servers) are exported once each, with the [context attributes](logs.md#context-attributes) (task, user...) as attributes:
@@ -215,6 +246,28 @@ Requests per client version, from DiracX:
 
 The stream, delayed and dead letter queue gauges are only reported by the scheduler holding the lock, every 10 seconds.
 
+### Director
+
+Emitted by the workers running the director tasks.
+No label carries a job ID, a pilot stamp or a CE handle, to keep the number of series bounded.
+`mode` is `pilot` or `push`.
+
+| Prometheus name                     | Type      | Labels                                    | Description                                                                                                                        |
+| ----------------------------------- | --------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `director_submissions_total`        | counter   | `vo`, `group`, `queue`, `mode`, `outcome` | Copies the director tried to submit. `outcome`: `submitted`, `refused` (the CE refused that copy), `error` (the whole call failed) |
+| `director_status_changes_total`     | counter   | `vo`, `group`, `queue`, `mode`, `status`  | Status changes of submissions, by new status (`Running`, `Done`, `Failed`, `Unknown`, `Aborted`...)                                |
+| `director_unknown_aborted_total`    | counter   | `queue`, `mode`                           | Submissions aborted after staying `Unknown` at their CE longer than `DIRACX_DIRECTOR_UNKNOWN_GRACE_SECONDS`                        |
+| `director_purged_total`             | counter   | `queue`, `mode`                           | Finished submissions purged at their CE                                                                                            |
+| `director_cycle_duration_seconds`   | histogram | `group`, `queue`                          | Duration of one queue cycle                                                                                                        |
+| `director_ce_call_duration_seconds` | histogram | `queue`, `operation`                      | Duration of the calls to CEs. `operation`: `submit`, `get_status`, `purge`                                                         |
+| `director_ce_call_failures_total`   | counter   | `queue`, `operation`, `error`             | CE calls which failed as a whole. `error`: the interCEde error class                                                               |
+| `director_active`                   | gauge     | `vo`, `group`, `queue`, `mode`, `status`  | Submissions not final yet                                                                                                          |
+| `director_queue_backoff`            | gauge     | `group`, `queue`                          | `1` while a queue is skipped after CE failures, `0` otherwise                                                                      |
+
+The two gauges come from the database, read by each `director:DirectorTickTask`.
+Every worker which ran a tick reports the same values until its reading is older than 2.5 director intervals, so aggregate them with `max`, not `sum`, e.g. `sum by (queue) (max by (vo, group, queue, mode, status) (director_active))`.
+The director tasks also appear in the [task metrics](#tasks_1), with `task_name` `director:DirectorTickTask`, `director:DirectorGroupCycleTask` and `director:DirectorQueueCycleTask`.
+
 ### SQL databases (all processes)
 
 Following the [database metrics semantic conventions](https://opentelemetry.io/docs/specs/semconv/database/database-metrics/).
@@ -233,10 +286,11 @@ The pool name is the name of the database.
 
 The DiracX chart ships Grafana dashboards in [`diracx/dashboards`](https://github.com/DIRACGrid/diracx-charts/tree/master/diracx/dashboards):
 
-| File                  | Title          | Content                                                                                                                                                |
-| --------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `diracx-routers.json` | DiracX Routers | Traffic, errors and latency per route and per instance, SQL databases of the API servers                                                               |
-| `diracx-tasks.json`   | DiracX Tasks   | Throughput, execution time and queue wait, streams backlog, worker utilisation, retries and dead letter queue, scheduler, SQL databases of the workers |
-| `metrics.json`        | Metrics        | HTTP requests rate, sizes and duration per route                                                                                                       |
+| File                   | Title           | Content                                                                                                                                                |
+| ---------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `diracx-routers.json`  | DiracX Routers  | Traffic, errors and latency per route and per instance, SQL databases of the API servers                                                               |
+| `diracx-tasks.json`    | DiracX Tasks    | Throughput, execution time and queue wait, streams backlog, worker utilisation, retries and dead letter queue, scheduler, SQL databases of the workers |
+| `diracx-director.json` | DiracX Director | Submissions, refusals and active pilots and push jobs per queue, cycle duration, CE calls and their failures, status changes, aborts and purges        |
+| `metrics.json`         | Metrics         | HTTP requests rate, sizes and duration per route                                                                                                       |
 
 They use a Prometheus data source, and the `service_name`, `service_instance_id` and `diracx_component` labels.

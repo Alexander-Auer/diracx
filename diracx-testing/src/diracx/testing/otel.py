@@ -18,7 +18,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
     InMemorySpanExporter,
 )
 
-__all__ = ["SPAN_EXPORTER", "install_otel_providers", "metric_value"]
+__all__ = ["SPAN_EXPORTER", "install_otel_providers", "metric_points", "metric_value"]
 
 SPAN_EXPORTER = InMemorySpanExporter()
 _METRIC_READER = InMemoryMetricReader()
@@ -56,3 +56,22 @@ def metric_value(name: str, **attributes) -> float:
                             point, "count", 0
                         )
     return total
+
+
+def metric_points(prefix: str) -> dict[str, list[dict]]:
+    """The attributes of every data point of the metrics whose name starts with ``prefix``.
+
+    Use it to check which labels a component's metrics carry.
+    """
+    data = _METRIC_READER.get_metrics_data()
+    points: dict[str, list[dict]] = {}
+    if data is None:
+        return points
+    for resource_metrics in data.resource_metrics:
+        for scope_metrics in resource_metrics.scope_metrics:
+            for metric in scope_metrics.metrics:
+                if metric.name.startswith(prefix):
+                    points.setdefault(metric.name, []).extend(
+                        dict(point.attributes) for point in metric.data.data_points
+                    )
+    return points

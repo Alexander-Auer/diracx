@@ -29,7 +29,12 @@ from diracx.tasks.director import (
     telemetry,
 )
 from diracx.tasks.plumbing.locks import MutexLock
-from diracx.testing.otel import SPAN_EXPORTER, install_otel_providers, metric_value
+from diracx.testing.otel import (
+    SPAN_EXPORTER,
+    install_otel_providers,
+    metric_points,
+    metric_value,
+)
 
 VO = "lhcb"
 USER = UserInfo(
@@ -287,3 +292,73 @@ async def test_a_removed_queue_or_unknown_vo_is_skipped(settings, config, dbs, f
     assert await run_cycle(gone, settings, config, dbs) == {"skipped": "queue removed"}
     other = DirectorQueueCycleTask(vo="gridpp", group="gridpp-only", queue="other-vo")
     assert await run_cycle(other, settings, config, dbs) == {"skipped": "unknown VO"}
+
+
+async def test_the_gauges_report_the_table_while_their_snapshot_is_fresh(
+    settings, config, dbs, fake_ce, scheduled, monkeypatch
+):
+    install_otel_providers()
+    async with dbs["job_db"] as job_db, dbs["job_logging_db"] as job_logging_db:
+        await submit_jdl_jobs(
+            ['Executable = "x"; Site = "ANY";'] * 3,
+            job_db,
+            job_logging_db,
+            USER,
+            config,
+        )
+    await run_cycle(
+        DirectorQueueCycleTask(vo=VO, group="campus", queue="q1"), settings, config, dbs
+    )
+    await DirectorTickTask(vo=VO).execute(settings, dbs["director_db"])
+    active = dict(vo=VO, group="campus", queue="q1", mode="pilot", status="Submitted")
+    assert metric_value("director_active", **active) == 2
+    assert metric_value("director_queue_backoff", queue="q1") == 0
+
+    # A worker whose snapshot is older than two intervals stops reporting it
+    later = telemetry.time.monotonic() + 3 * settings.interval_seconds
+    monkeypatch.setattr(telemetry.time, "monotonic", lambda: later)
+    assert metric_value("director_active", **active) == 0
+
+
+async def test_no_director_metric_names_a_job_a_pilot_or_a_handle(
+    settings, config, dbs, fake_ce, scheduled
+):
+    install_otel_providers()
+    # One JDL per call: DiracX loses or refuses a Site in mixed batches
+    for jdl in ['Executable = "x"; Site = "LCG.Test.nl";', 'Executable = "y";']:
+        async with dbs["job_db"] as job_db, dbs["job_logging_db"] as job_logging_db:
+            await submit_jdl_jobs([jdl], job_db, job_logging_db, USER, config)
+    data = yaml.safe_load(settings.queues_file.read_text())
+    for queue in data["queues"]:
+        queue["modes"] = ["pilot", "push"]
+    settings.queues_file.write_text(yaml.safe_dump(data))
+    task = DirectorQueueCycleTask(vo=VO, group="campus", queue="q2")
+    await run_cycle(task, settings, config, dbs)
+    for handle in list(fake_ce._jobs):
+        fake_ce._jobs[handle].status = fake_ce._jobs[handle].status.__class__.DONE
+    await run_cycle(
+        task, settings.model_copy(update={"interval_seconds": 0}), config, dbs
+    )
+    await DirectorTickTask(vo=VO).execute(settings, dbs["director_db"])
+
+    points = metric_points("director_")
+    assert {
+        "director_submissions_total",
+        "director_status_changes_total",
+        "director_purged_total",
+        "director_active",
+    } <= set(points)
+    allowed = {
+        "vo",
+        "group",
+        "queue",
+        "site",
+        "mode",
+        "outcome",
+        "status",
+        "operation",
+        "error",
+    }
+    for name, attributes in points.items():
+        for point in attributes:
+            assert set(point) <= allowed, (name, point)

@@ -25,7 +25,7 @@ This guide explains how to install them and what to look at.
 
 ## Choose what to look at
 
-Both dashboards have variables at the top:
+The dashboards have variables at the top:
 
 | Variable          | Description                                                            |
 | ----------------- | ---------------------------------------------------------------------- |
@@ -34,6 +34,7 @@ Both dashboards have variables at the top:
 | Instance / Worker | Restrict to some API server pods, or some worker pods                  |
 | Route             | *(DiracX Routers)* Restrict to some routes                             |
 | Task              | *(DiracX Tasks)* Restrict to some tasks                                |
+| Group / Queue     | *(DiracX Director)* Restrict to some director groups, or some queues   |
 
 The panels have a description (the `i` icon next to their title) explaining what they show.
 
@@ -59,6 +60,20 @@ The panels have a description (the `i` icon next to their title) explaining what
 | Workers     | See how busy the workers of each size are, to decide whether to add workers                                                                   |
 | Reliability | Follow retries (errors and lock contention), tasks given up, the content of the dead letter queue, rejected messages and periodic submissions |
 | Databases   | As for the routers, for the SQL queries of the workers                                                                                        |
+
+## DiracX Director
+
+Only useful when the director runs ([`DIRACX_DIRECTOR_ENABLED`](../../reference/env-variables.md#diracx_director_enabled) set to `true`).
+
+| Row       | Use it to...                                                                                                                                                                     |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview  | See at a glance the submission rate, the share of copies refused by the CEs, the pilots and push jobs not finished yet, the queues backed off, and the failed CE calls           |
+| Per queue | Find which queues fill up and with what (active submissions by status), which ones refuse or fail submissions, and whose cycles get slow                                         |
+| CE calls  | Find slow CEs (95th percentile per operation), and which CEs fail with which interCEde error. A queue with failures stops being served for a few cycles: see *Queues backed off* |
+| Lifecycle | Follow the status changes, the submissions aborted after their CE lost track of them (`Unknown` too long), and the purges: a CE whose finished jobs are never purged fills up    |
+
+A queue shown as backed off is retried by itself once its back-off ends; nothing needs to be done unless it stays backed off.
+To see the submissions behind a number, use `dirac director submissions --queue <queue>` or `dirac director summary`.
 
 See [Troubleshoot with telemetry](troubleshoot-with-telemetry.md) for what to do with what you see.
 
