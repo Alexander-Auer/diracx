@@ -18,6 +18,7 @@ dependencies = [
     "diraccommon >=9.0.18",
     "diracx-core",
     "diracx-db",
+    "intercede",
     "joserfc",
     "pydantic >=2.10",
     "uuid-utils",

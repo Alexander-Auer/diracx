@@ -49,6 +49,7 @@ diracx-client = { path = "diracx-client", editable = true, extras = ["testing"] 
 diracx-db = { path = "diracx-db", editable = true, extras = ["testing"] }
 [feature.diracx-logic.pypi-dependencies]
 diracx-logic = { path = "diracx-logic", editable = true, extras = ["testing"] }
+intercede = { path = "../intercede-for-diracx", editable = true }
 [feature.diracx-routers.pypi-dependencies]
 diracx-routers = { path = "diracx-routers", editable = true, extras = ["testing"] }
 # opentelemetry-api requires importlib-metadata<8.8.0
@@ -143,6 +144,11 @@ description = "Run the tests for gubbins-routers"
 [feature.task-gubbins-tasks.tasks.pytest-gubbins-tasks]
 cmd = "cd extensions/gubbins/gubbins-tasks/ && pytest"
 description = "Run the tests for gubbins-tasks"
+
+# The HTCondor tools (condor_submit, condor_q, ...) interCEde's htcondor-ce backend runs, for
+# the director's workers in local-start. Only on linux-64, where conda-forge builds them.
+[feature.director-ce-tools.target.linux-64.dependencies]
+htcondor-utils = "*"
 
 # Features for running DiracX locally
 [feature.run-local.tasks.local-start]
@@ -268,7 +274,7 @@ diracx-routers = {features = ["task-diracx-routers", "diracx-routers", "diracx-t
 diracx-tasks = {features = ["task-diracx-tasks", "diracx-tasks", "diracx-logic", "diracx-db", "diracx-core"], solve-group = "diracx"}
 
 # Gubbins environments
-default-gubbins = {features = ["task-gubbins", "run-local", "diracx", "gubbins", "diracx-core", "gubbins-core", "diracx-api", "gubbins-api", "diracx-cli", "gubbins-cli", "diracx-client", "gubbins-client", "diracx-db", "gubbins-db", "diracx-logic", "gubbins-logic", "diracx-routers", "gubbins-routers", "diracx-tasks", "gubbins-tasks"], solve-group = "gubbins"}
+default-gubbins = {features = ["task-gubbins", "run-local", "director-ce-tools", "diracx", "gubbins", "diracx-core", "gubbins-core", "diracx-api", "gubbins-api", "diracx-cli", "gubbins-cli", "diracx-client", "gubbins-client", "diracx-db", "gubbins-db", "diracx-logic", "gubbins-logic", "diracx-routers", "gubbins-routers", "diracx-tasks", "gubbins-tasks"], solve-group = "gubbins"}
 gubbins-core = {features = ["task-gubbins-core", "diracx-core", "gubbins-core"], solve-group = "gubbins"}
 gubbins-api = {features = ["task-gubbins-api", "diracx-api", "gubbins-api", "diracx-client", "gubbins-client", "diracx-core", "gubbins-core"], solve-group = "gubbins"}
 gubbins-cli = {features = ["task-gubbins-cli", "diracx-cli", "gubbins-cli", "diracx-api", "gubbins-api", "diracx-client", "gubbins-client", "diracx-core", "gubbins-core"], solve-group = "gubbins"}

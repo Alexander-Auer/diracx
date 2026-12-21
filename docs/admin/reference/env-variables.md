@@ -490,3 +490,62 @@ Maximum number of parcels the monitor claims in one run.
 *Optional*, default value: `5`
 
 Simulated run time between a parcel's submission and its completion.
+
+## DirectorSettings
+
+Settings of the director, which submits pilots and push jobs to CEs.
+
+```
+The queues it serves are listed in the file ``queues_file`` names (see
+``diracx.core.models.director.QueuesFile``), until the ``Resources``
+section of the CS is modelled.
+```
+
+### `DIRACX_DIRECTOR_ENABLED`
+
+*Optional*, default value: `False`
+
+Whether the director's periodic task is scheduled.
+
+### `DIRACX_DIRECTOR_INTERVAL_SECONDS`
+
+*Optional*, default value: `60`
+
+How often the director runs a cycle for each of its queues.
+
+### `DIRACX_DIRECTOR_QUEUES_FILE`
+
+*Optional*, default value: `None`
+
+The YAML file listing the queues the director serves.
+
+### `DIRACX_DIRECTOR_UNKNOWN_GRACE_SECONDS`
+
+*Optional*, default value: `3600`
+
+How long a submission may stay Unknown at its CE before it counts as
+Aborted. Some CEs do not know a job right after it was submitted.
+
+### `DIRACX_DIRECTOR_FAILED_QUEUE_CYCLES`
+
+*Optional*, default value: `3`
+
+How many cycles a queue is skipped after a whole CE call failed.
+
+### `DIRACX_DIRECTOR_STALE_RESERVED_SECONDS`
+
+*Optional*, default value: `600`
+
+How old a Reserved submission must be to count as left behind by a crash.
+
+### `DIRACX_DIRECTOR_DRY_RUN`
+
+*Optional*, default value: `False`
+
+Compute and log what would be submitted, for every queue, but submit nothing.
+
+### `DIRACX_DIRECTOR_DIRACX_URL`
+
+*Optional*, default value: `None`
+
+The DiracX URL given to every pilot (`DIRACX_URL`).

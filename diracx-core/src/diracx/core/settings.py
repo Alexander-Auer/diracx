@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = [
     "AuthSettings",
     "DevelopmentSettings",
+    "DirectorSettings",
     "FactorySettings",
     "LocalFileUrl",
     "LoggingSettings",
@@ -503,6 +504,51 @@ class OTELSettings(ServiceSettingsBase):
     """
     A JSON-encoded dictionary of headers to pass to the OpenTelemetry collector, e.g. {"tenant_id": "lhcbdiracx-cert"}.
     """
+
+
+class DirectorSettings(ServiceSettingsBase):
+    """Settings of the director, which submits pilots and push jobs to CEs.
+
+    The queues it serves are listed in the file ``queues_file`` names (see
+    ``diracx.core.models.director.QueuesFile``), until the ``Resources``
+    section of the CS is modelled.
+    """
+
+    model_config = SettingsConfigDict(env_prefix="DIRACX_DIRECTOR_")
+
+    enabled: bool = False
+    """Whether the director's periodic task is scheduled."""
+
+    interval_seconds: int = Field(default=60, ge=1)
+    """How often the director runs a cycle for each of its queues."""
+
+    queues_file: Path | None = None
+    """The YAML file listing the queues the director serves."""
+
+    unknown_grace_seconds: int = Field(default=3600, ge=0)
+    """How long a submission may stay Unknown at its CE before it counts as
+    Aborted. Some CEs do not know a job right after it was submitted."""
+
+    failed_queue_cycles: int = Field(default=3, ge=0)
+    """How many cycles a queue is skipped after a whole CE call failed."""
+
+    stale_reserved_seconds: int = Field(default=600, ge=1)
+    """How old a Reserved submission must be to count as left behind by a crash."""
+
+    dry_run: bool = False
+    """Compute and log what would be submitted, for every queue, but submit nothing."""
+
+    diracx_url: str | None = None
+    """The DiracX URL given to every pilot (``DIRACX_URL``)."""
+
+    @classmethod
+    def create(cls) -> Self:
+        """Create the director settings from the environment.
+
+        Returns:
+            The director settings.
+        """
+        return cls()
 
 
 DEFAULT_SQL_DB_POOL_SIZE = 5
