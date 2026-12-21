@@ -18,16 +18,8 @@ import yaml
 # only tests import its private in-memory fake
 from intercede._backends.fake import FakeBackend
 
-from diracx.core.config import ConfigSource
 from diracx.core.models import UserInfo
 from diracx.core.settings import DirectorSettings
-from diracx.db.sql import (
-    DirectorSubmissionsDB,
-    JobDB,
-    JobLoggingDB,
-    PilotAgentsDB,
-    TaskQueueDB,
-)
 from diracx.logic.compute import set_backend_factory
 from diracx.logic.jobs.submission import submit_jdl_jobs
 from diracx.tasks.director import (
@@ -87,44 +79,6 @@ def queues_file(tmp_path):
 @pytest.fixture
 def settings(queues_file):
     return DirectorSettings(enabled=True, interval_seconds=60, queues_file=queues_file)
-
-
-async def _sql_db(cls):
-    db = cls("sqlite+aiosqlite:///:memory:")
-    async with db.engine_context():
-        async with db.engine.begin() as conn:
-            await conn.run_sync(db.metadata.create_all)
-        yield db
-
-
-@pytest.fixture
-async def dbs():
-    gens = [
-        _sql_db(cls)
-        for cls in (
-            DirectorSubmissionsDB,
-            JobDB,
-            JobLoggingDB,
-            TaskQueueDB,
-            PilotAgentsDB,
-        )
-    ]
-    opened = [await gen.__anext__() for gen in gens]
-    yield dict(
-        zip(
-            ["director_db", "job_db", "job_logging_db", "task_queue_db", "pilot_db"],
-            opened,
-        )
-    )
-    for gen in gens:
-        await gen.aclose()
-
-
-@pytest.fixture(scope="session")
-def config(with_config_repo):
-    return ConfigSource.create_from_url(
-        backend_url=f"git+file://{with_config_repo}"
-    ).read()
 
 
 @pytest.fixture

@@ -77,3 +77,6 @@ addopts = [
     "--import-mode=importlib",
 ]
 asyncio_mode = "auto"
+markers = [
+    "director_stack: needs the interCEde integration stacks (set DIRACX_DIRECTOR_STACKS=1)",
+]
