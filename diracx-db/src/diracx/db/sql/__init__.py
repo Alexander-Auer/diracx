@@ -2,6 +2,7 @@ from __future__ import annotations
 
 __all__ = [
     "AuthDB",
+    "DirectorSubmissionsDB",
     "JobDB",
     "JobLoggingDB",
     "PilotAgentsDB",
@@ -14,6 +15,7 @@ __all__ = [
 ]
 
 from .auth.db import AuthDB
+from .director.db import DirectorSubmissionsDB
 from .job.db import JobDB
 from .job_logging.db import JobLoggingDB
 from .otel import instrument_sqlalchemy

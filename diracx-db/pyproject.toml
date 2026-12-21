@@ -39,6 +39,7 @@ types = ["types-python-dateutil"]
 
 [project.entry-points."diracx.db.sql"]
 AuthDB = "diracx.db.sql:AuthDB"
+DirectorSubmissionsDB = "diracx.db.sql:DirectorSubmissionsDB"
 JobDB = "diracx.db.sql:JobDB"
 JobLoggingDB = "diracx.db.sql:JobLoggingDB"
 PilotAgentsDB = "diracx.db.sql:PilotAgentsDB"

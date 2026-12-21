@@ -141,6 +141,13 @@ POLICY_ENTRIES = (
         ),
     ),
     (
+        "DIRACX_DB_URL_DIRECTORSUBMISSIONSDB",
+        Rule(
+            "url_placeholder",
+            "mysql+aiomysql://USER:PASSWORD@DB_HOST:3306/DirectorSubmissionsDB",
+        ),
+    ),
+    (
         "DIRACX_OS_DB_JOBPARAMETERSDB",
         Rule(
             "json_placeholder",

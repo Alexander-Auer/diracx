@@ -101,6 +101,12 @@ The following environment variables configure the SQL database connections.
 
 The URL for the SQL database AuthDB.
 
+#### `DIRACX_DB_URL_DIRECTORSUBMISSIONSDB`
+
+*Optional*, default value: \`\`
+
+The URL for the SQL database DirectorSubmissionsDB.
+
 #### `DIRACX_DB_URL_JOBDB`
 
 *Optional*, default value: \`\`
