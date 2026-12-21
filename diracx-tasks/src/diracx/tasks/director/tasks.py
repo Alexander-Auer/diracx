@@ -267,9 +267,9 @@ class DirectorQueueCycleTask(BaseTask):
         summary = {
             "queue": queue.name,
             "backed_off": report.backed_off,
-            "submitted": dict(report.submitted),
-            "refused": dict(report.refused),
-            "would_submit": dict(report.would_submit),
+            "submitted": {str(m): n for m, n in report.submitted.items()},
+            "refused": {str(m): n for m, n in report.refused.items()},
+            "would_submit": {str(m): n for m, n in report.would_submit.items()},
             "changed": report.changed,
             "purged": report.purged,
             "error": report.error,

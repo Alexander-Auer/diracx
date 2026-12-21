@@ -31,7 +31,7 @@ from collections import Counter
 from collections.abc import Iterator, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -115,16 +115,22 @@ class CycleContext:
     director_db: DirectorSubmissionsDB
     now: datetime
     workdir: Path
-    _ticks: int = 0
+    _last_stamp: datetime | None = None
 
     def stamp(self) -> datetime:
-        """Return a time for a status update: ``now``, a microsecond later at each call.
+        """Return a time for a job status update: the wall clock, always increasing.
 
         Several job status updates in one cycle need increasing times, or
-        only one of them is applied.
+        only one of them is applied. JobLoggingDB orders records by
+        ``StatusTimeOrder``, which keeps milliseconds, so the steps are at
+        least 1 ms apart. The wall clock (not ``now``) is used because the
+        job logic stamps its own updates (rescheduling) with it.
         """
-        self._ticks += 1
-        return self.now + timedelta(microseconds=self._ticks)
+        stamp = datetime.now(UTC)
+        if self._last_stamp is not None:
+            stamp = max(stamp, self._last_stamp + timedelta(milliseconds=1))
+        self._last_stamp = stamp
+        return stamp
 
     def queue_columns(self) -> dict[str, str]:
         """Return the columns every row of this queue has."""

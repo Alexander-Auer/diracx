@@ -412,9 +412,14 @@ class PushSource:
                     job_db,
                     self.job_parameters_db,
                 )
-        except Exception:
+        except Exception as exc:
             # Job parameters are informative: never fail a cycle over them
-            logger.warning("Could not set job parameters", exc_info=True)
+            logger.warning(
+                "Could not set the parameters of %d job(s): %s",
+                len(parameters),
+                type(exc).__name__,
+            )
+            logger.debug("Job parameters error", exc_info=True)
 
     # -- the work source ----------------------------------------------------
 

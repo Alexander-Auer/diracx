@@ -162,3 +162,23 @@ def jobs(job_db, job_logging_db, config):
         return await submit_jobs(job_db, job_logging_db, config, n, **kwargs)
 
     return submit
+
+
+@pytest.fixture
+async def job_parameters_db():
+    """JobParametersDB on sqlite, as DiracX's own logic tests build it."""
+    from diracx.db.os.job_parameters import JobParametersDB
+    from diracx.testing.mock_osdb import MockOSDBMixin
+
+    class _JobParametersDB(MockOSDBMixin, JobParametersDB):
+        def __init__(self):  # type: ignore[override]
+            super().__init__({"sqlalchemy_dsn": "sqlite+aiosqlite:///:memory:"})
+
+        def upsert(self, vo, doc_id, document):
+            document["JobID"] = doc_id
+            return super().upsert(vo, doc_id, document)
+
+    db = _JobParametersDB()
+    async with db.client_context():
+        await db.create_index_template()
+        yield db
