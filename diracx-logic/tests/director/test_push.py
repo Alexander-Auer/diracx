@@ -10,7 +10,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from intercede import JobHandle, JobStatus as CEStatus
+from intercede import JobHandle
+from intercede import JobStatus as CEStatus
 
 from diracx.core.models import JobStatus
 from diracx.core.models.director import SubmissionStatus
@@ -132,7 +133,9 @@ async def test_a_pushed_job_goes_matched_running_done_with_its_output(
         "Status": JobStatus.DONE,
         "MinorStatus": "Execution Complete",
     }.items()
-    assert (await parameters(job_parameters_db, job_id))["StandardOutput"] == "hello world\n"
+    assert (await parameters(job_parameters_db, job_id))[
+        "StandardOutput"
+    ] == "hello world\n"
     assert await history(job_logging_db, job_id) == [
         (JobStatus.RECEIVED, "Job accepted"),
         (JobStatus.WAITING, "Claimed by the director for q1"),
@@ -288,7 +291,10 @@ async def test_push_comes_before_pilots_and_pilots_take_the_rest(
 ):
     pinned = await jobs(2, site=SITE)
     anywhere = await jobs(3)
-    queues = queues_factory(modes=["pilot", "push"], limits={"max_total": 10, "max_waiting": 10, "max_per_cycle": 4})
+    queues = queues_factory(
+        modes=["pilot", "push"],
+        limits={"max_total": 10, "max_waiting": 10, "max_per_cycle": 4},
+    )
     report = await cycle(queues_file=queues)
     # Two pushed (pinned to the site), two pilots for the jobs that can run anywhere
     assert report.submitted == {"push": 2, "pilot": 2}

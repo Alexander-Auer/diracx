@@ -156,7 +156,11 @@ async def test_a_pilot_is_submitted_runs_and_is_purged(stack, dbs, config, tmp_p
     async def finished():
         # The job still waits (no matcher), so later cycles send more pilots:
         # follow the first one
-        [row] = [r for r in await rows_of(dbs, "pilot") if r["SubmissionID"] == first["SubmissionID"]]
+        [row] = [
+            r
+            for r in await rows_of(dbs, "pilot")
+            if r["SubmissionID"] == first["SubmissionID"]
+        ]
         seen.add(row["Status"])
         return row["Purged"] is True
 
