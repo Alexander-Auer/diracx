@@ -18,6 +18,7 @@ from ._configuration import DiracConfiguration
 from .operations import (
     AuthOperations,
     ConfigOperations,
+    DirectorOperations,
     JobsOperations,
     LollygagOperations,
     MyOperations,
@@ -36,6 +37,8 @@ class Dirac:  # pylint: disable=client-accepts-api-version-keyword,too-many-inst
     :vartype auth: _generated.aio.operations.AuthOperations
     :ivar config: ConfigOperations operations
     :vartype config: _generated.aio.operations.ConfigOperations
+    :ivar director: DirectorOperations operations
+    :vartype director: _generated.aio.operations.DirectorOperations
     :ivar jobs: JobsOperations operations
     :vartype jobs: _generated.aio.operations.JobsOperations
     :ivar lollygag: LollygagOperations operations
@@ -81,6 +84,7 @@ class Dirac:  # pylint: disable=client-accepts-api-version-keyword,too-many-inst
         self.well_known = WellKnownOperations(self._client, self._config, self._serialize, self._deserialize)
         self.auth = AuthOperations(self._client, self._config, self._serialize, self._deserialize)
         self.config = ConfigOperations(self._client, self._config, self._serialize, self._deserialize)
+        self.director = DirectorOperations(self._client, self._config, self._serialize, self._deserialize)
         self.jobs = JobsOperations(self._client, self._config, self._serialize, self._deserialize)
         self.lollygag = LollygagOperations(self._client, self._config, self._serialize, self._deserialize)
         self.my = MyOperations(self._client, self._config, self._serialize, self._deserialize)

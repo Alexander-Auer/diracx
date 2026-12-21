@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from diracx.core.settings import (
         AuthSettings,
         DevelopmentSettings,
+        DirectorSettings,
         FactorySettings,
         SandboxStoreSettings,
     )
@@ -162,6 +163,33 @@ def test_sandbox_settings(aio_moto) -> SandboxStoreSettings:
     )
 
 
+@pytest.fixture(scope="session")
+def test_director_settings(tmp_path_factory) -> Generator[DirectorSettings, None, None]:
+    """Director settings with a queue file of two queues, one in VO lhcb."""
+    from diracx.core.settings import DirectorSettings
+
+    queue = {
+        "site": "LCG.Test.nl",
+        "group": "campus",
+        "modes": ["pilot", "push"],
+        "backend": {"kind": "htcondor-ce", "endpoint": "ce.test:9619"},
+        "credential": {"type": "none"},
+    }
+    queues_file = tmp_path_factory.mktemp("director") / "queues.json"
+    queues_file.write_text(
+        json.dumps(
+            {
+                "groups": {"campus": {}},
+                "queues": [
+                    queue | {"name": "lhcb-queue", "vo": "lhcb"},
+                    queue | {"name": "other-queue", "vo": "gridpp"},
+                ],
+            }
+        )
+    )
+    yield DirectorSettings(queues_file=queues_file)
+
+
 class UnavailableDependency:
     def __init__(self, key):
         self.key = key
@@ -181,6 +209,7 @@ class ClientFactory:
         test_sandbox_settings,
         test_dev_settings,
         test_factory_settings,
+        test_director_settings,
     ):
         from diracx.core.config import ConfigSource
         from diracx.core.extensions import select_from_extension
@@ -252,6 +281,7 @@ class ClientFactory:
                 test_sandbox_settings,
                 test_dev_settings,
                 test_factory_settings,
+                test_director_settings,
             ],
             database_urls=database_urls,
             os_database_conn_kwargs=os_database_conn_kwargs,
@@ -434,6 +464,7 @@ def session_client_factory(
     tmp_path_factory,
     test_dev_settings,
     test_factory_settings,
+    test_director_settings,
 ):
     """TODO."""
     yield ClientFactory(
@@ -443,6 +474,7 @@ def session_client_factory(
         test_sandbox_settings,
         test_dev_settings,
         test_factory_settings,
+        test_director_settings,
     )
 
 

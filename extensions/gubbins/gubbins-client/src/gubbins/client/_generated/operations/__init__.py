@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 from ._operations import WellKnownOperations  # type: ignore
 from ._operations import AuthOperations  # type: ignore
 from ._operations import ConfigOperations  # type: ignore
+from ._operations import DirectorOperations  # type: ignore
 from ._operations import JobsOperations  # type: ignore
 from ._operations import LollygagOperations  # type: ignore
 from ._operations import MyOperations  # type: ignore
@@ -27,6 +28,7 @@ __all__ = [
     "WellKnownOperations",
     "AuthOperations",
     "ConfigOperations",
+    "DirectorOperations",
     "JobsOperations",
     "LollygagOperations",
     "MyOperations",

@@ -14,6 +14,13 @@ class ChecksumAlgorithm(str, Enum, metaclass=CaseInsensitiveEnumMeta):
     SHA256 = "sha256"
 
 
+class DirectorMode(str, Enum, metaclass=CaseInsensitiveEnumMeta):
+    """What the director sends to a queue."""
+
+    PILOT = "pilot"
+    PUSH = "push"
+
+
 class JobStatus(str, Enum, metaclass=CaseInsensitiveEnumMeta):
     """Lifecycle statuses for a job."""
 

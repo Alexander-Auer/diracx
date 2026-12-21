@@ -34,6 +34,8 @@ from ._models import (  # type: ignore
     OpenIDConfiguration,
     PilotMetadata,
     PilotRegistrationParams,
+    QueueInfo,
+    QueueLimits,
     SandboxDownloadResponse,
     SandboxInfo,
     SandboxUploadResponse,
@@ -62,6 +64,7 @@ from ._models import (  # type: ignore
 
 from ._enums import (  # type: ignore
     ChecksumAlgorithm,
+    DirectorMode,
     JobStatus,
     PilotStatus,
     SandboxFormat,
@@ -97,6 +100,8 @@ __all__ = [
     "OpenIDConfiguration",
     "PilotMetadata",
     "PilotRegistrationParams",
+    "QueueInfo",
+    "QueueLimits",
     "SandboxDownloadResponse",
     "SandboxInfo",
     "SandboxUploadResponse",
@@ -122,6 +127,7 @@ __all__ = [
     "ValidationError",
     "VectorSearchSpec",
     "ChecksumAlgorithm",
+    "DirectorMode",
     "JobStatus",
     "PilotStatus",
     "SandboxFormat",

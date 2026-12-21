@@ -13,17 +13,20 @@ from __future__ import annotations
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
     ConfigDict,
     Field,
-    PositiveInt,
     field_validator,
     model_validator,
 )
 
 from ._base import BaseModel
+
+# An integer of 1 or more. Not pydantic's PositiveInt (gt=0): its OpenAPI
+# "exclusiveMinimum" is a number, which the client generator refuses.
+AtLeastOne = Annotated[int, Field(ge=1)]
 
 
 class DirectorMode(StrEnum):
@@ -72,11 +75,11 @@ class _FileModel(BaseModel):
 class QueueLimits(_FileModel):
     """How much the director may have at a queue."""
 
-    max_total: PositiveInt = 10
+    max_total: AtLeastOne = 10
     """Most submissions not yet finished, waiting or running."""
-    max_waiting: PositiveInt = 3
+    max_waiting: AtLeastOne = 3
     """Most submissions not yet running (``Reserved``, ``Submitted``, ``Waiting``)."""
-    max_per_cycle: PositiveInt = 2
+    max_per_cycle: AtLeastOne = 2
     """Most copies submitted in one cycle."""
 
     @model_validator(mode="after")
@@ -89,9 +92,9 @@ class QueueLimits(_FileModel):
 class QueueResources(_FileModel):
     """What each copy asks of the resource."""
 
-    cpus: PositiveInt = 1
-    memory_mb: PositiveInt | None = None
-    wall_time_s: PositiveInt | None = None
+    cpus: AtLeastOne = 1
+    memory_mb: AtLeastOne | None = None
+    wall_time_s: AtLeastOne | None = None
 
 
 class CredentialRef(_FileModel):

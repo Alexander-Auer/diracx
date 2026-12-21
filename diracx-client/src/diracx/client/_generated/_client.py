@@ -18,6 +18,7 @@ from ._utils.serialization import Deserializer, Serializer
 from .operations import (
     AuthOperations,
     ConfigOperations,
+    DirectorOperations,
     JobsOperations,
     PilotsOperations,
     ResourceStatusOperations,
@@ -25,7 +26,7 @@ from .operations import (
 )
 
 
-class Dirac:  # pylint: disable=client-accepts-api-version-keyword
+class Dirac:  # pylint: disable=client-accepts-api-version-keyword,too-many-instance-attributes
     """Dirac.
 
     :ivar well_known: WellKnownOperations operations
@@ -34,6 +35,8 @@ class Dirac:  # pylint: disable=client-accepts-api-version-keyword
     :vartype auth: _generated.operations.AuthOperations
     :ivar config: ConfigOperations operations
     :vartype config: _generated.operations.ConfigOperations
+    :ivar director: DirectorOperations operations
+    :vartype director: _generated.operations.DirectorOperations
     :ivar jobs: JobsOperations operations
     :vartype jobs: _generated.operations.JobsOperations
     :ivar pilots: PilotsOperations operations
@@ -75,6 +78,7 @@ class Dirac:  # pylint: disable=client-accepts-api-version-keyword
         self.well_known = WellKnownOperations(self._client, self._config, self._serialize, self._deserialize)
         self.auth = AuthOperations(self._client, self._config, self._serialize, self._deserialize)
         self.config = ConfigOperations(self._client, self._config, self._serialize, self._deserialize)
+        self.director = DirectorOperations(self._client, self._config, self._serialize, self._deserialize)
         self.jobs = JobsOperations(self._client, self._config, self._serialize, self._deserialize)
         self.pilots = PilotsOperations(self._client, self._config, self._serialize, self._deserialize)
         self.resource_status = ResourceStatusOperations(self._client, self._config, self._serialize, self._deserialize)

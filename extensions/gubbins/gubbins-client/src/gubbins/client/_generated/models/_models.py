@@ -1246,6 +1246,191 @@ class PilotRegistrationParams(_serialization.Model):
         self.pilot_status = pilot_status
 
 
+class QueueInfo(_serialization.Model):
+    """A queue as ``GET /api/director/queues`` shows it: no credential, no secret.
+
+    All required parameters must be populated in order to send to server.
+
+    :ivar name: Name. Required.
+    :vartype name: str
+    :ivar site: Site. Required.
+    :vartype site: str
+    :ivar group: Group. Required.
+    :vartype group: str
+    :ivar vo: Vo. Required.
+    :vartype vo: str
+    :ivar modes: Modes. Required.
+    :vartype modes: list[str or ~_generated.models.DirectorMode]
+    :ivar limits: How much the director may have at a queue. Required.
+    :vartype limits: ~_generated.models.QueueLimits
+    :ivar backend_kind: The interCEde backend kind, e.g. ``htcondor-ce`` or ``batch``. Required.
+    :vartype backend_kind: str
+    :ivar ce: Ce. Required.
+    :vartype ce: str
+    :ivar dry_run: Dry Run. Required.
+    :vartype dry_run: bool
+    :ivar backed_off: Whether the queue is skipped after failing, for ``backoff_remaining`` cycles.
+     Required.
+    :vartype backed_off: bool
+    :ivar backoff_remaining: Backoff Remaining. Required.
+    :vartype backoff_remaining: int
+    :ivar consecutive_failures: Consecutive Failures. Required.
+    :vartype consecutive_failures: int
+    :ivar last_error: Last Error. Required.
+    :vartype last_error: str
+    :ivar last_cycle: Last Cycle. Required.
+    :vartype last_cycle: ~datetime.datetime
+    :ivar counts: Submissions not purged, by status. Required.
+    :vartype counts: dict[str, int]
+    """
+
+    _validation = {
+        "name": {"required": True},
+        "site": {"required": True},
+        "group": {"required": True},
+        "vo": {"required": True},
+        "modes": {"required": True},
+        "limits": {"required": True},
+        "backend_kind": {"required": True},
+        "ce": {"required": True},
+        "dry_run": {"required": True},
+        "backed_off": {"required": True},
+        "backoff_remaining": {"required": True},
+        "consecutive_failures": {"required": True},
+        "last_error": {"required": True},
+        "last_cycle": {"required": True},
+        "counts": {"required": True},
+    }
+
+    _attribute_map = {
+        "name": {"key": "name", "type": "str"},
+        "site": {"key": "site", "type": "str"},
+        "group": {"key": "group", "type": "str"},
+        "vo": {"key": "vo", "type": "str"},
+        "modes": {"key": "modes", "type": "[str]"},
+        "limits": {"key": "limits", "type": "QueueLimits"},
+        "backend_kind": {"key": "backend_kind", "type": "str"},
+        "ce": {"key": "ce", "type": "str"},
+        "dry_run": {"key": "dry_run", "type": "bool"},
+        "backed_off": {"key": "backed_off", "type": "bool"},
+        "backoff_remaining": {"key": "backoff_remaining", "type": "int"},
+        "consecutive_failures": {"key": "consecutive_failures", "type": "int"},
+        "last_error": {"key": "last_error", "type": "str"},
+        "last_cycle": {"key": "last_cycle", "type": "iso-8601"},
+        "counts": {"key": "counts", "type": "{int}"},
+    }
+
+    def __init__(
+        self,
+        *,
+        name: str,
+        site: str,
+        group: str,
+        vo: str,
+        modes: list[Union[str, "_models.DirectorMode"]],
+        limits: "_models.QueueLimits",
+        backend_kind: str,
+        ce: str,
+        dry_run: bool,
+        backed_off: bool,
+        backoff_remaining: int,
+        consecutive_failures: int,
+        last_error: str,
+        last_cycle: datetime.datetime,
+        counts: dict[str, int],
+        **kwargs: Any
+    ) -> None:
+        """
+        :keyword name: Name. Required.
+        :paramtype name: str
+        :keyword site: Site. Required.
+        :paramtype site: str
+        :keyword group: Group. Required.
+        :paramtype group: str
+        :keyword vo: Vo. Required.
+        :paramtype vo: str
+        :keyword modes: Modes. Required.
+        :paramtype modes: list[str or ~_generated.models.DirectorMode]
+        :keyword limits: How much the director may have at a queue. Required.
+        :paramtype limits: ~_generated.models.QueueLimits
+        :keyword backend_kind: The interCEde backend kind, e.g. ``htcondor-ce`` or ``batch``. Required.
+        :paramtype backend_kind: str
+        :keyword ce: Ce. Required.
+        :paramtype ce: str
+        :keyword dry_run: Dry Run. Required.
+        :paramtype dry_run: bool
+        :keyword backed_off: Whether the queue is skipped after failing, for ``backoff_remaining``
+         cycles. Required.
+        :paramtype backed_off: bool
+        :keyword backoff_remaining: Backoff Remaining. Required.
+        :paramtype backoff_remaining: int
+        :keyword consecutive_failures: Consecutive Failures. Required.
+        :paramtype consecutive_failures: int
+        :keyword last_error: Last Error. Required.
+        :paramtype last_error: str
+        :keyword last_cycle: Last Cycle. Required.
+        :paramtype last_cycle: ~datetime.datetime
+        :keyword counts: Submissions not purged, by status. Required.
+        :paramtype counts: dict[str, int]
+        """
+        super().__init__(**kwargs)
+        self.name = name
+        self.site = site
+        self.group = group
+        self.vo = vo
+        self.modes = modes
+        self.limits = limits
+        self.backend_kind = backend_kind
+        self.ce = ce
+        self.dry_run = dry_run
+        self.backed_off = backed_off
+        self.backoff_remaining = backoff_remaining
+        self.consecutive_failures = consecutive_failures
+        self.last_error = last_error
+        self.last_cycle = last_cycle
+        self.counts = counts
+
+
+class QueueLimits(_serialization.Model):
+    """How much the director may have at a queue.
+
+    :ivar max_total: Most submissions not yet finished, waiting or running.
+    :vartype max_total: int
+    :ivar max_waiting: Most submissions not yet running (\\ ``Reserved``\\ , ``Submitted``\\ ,
+     ``Waiting``\\ ).
+    :vartype max_waiting: int
+    :ivar max_per_cycle: Most copies submitted in one cycle.
+    :vartype max_per_cycle: int
+    """
+
+    _validation = {
+        "max_total": {"minimum": 1},
+        "max_waiting": {"minimum": 1},
+        "max_per_cycle": {"minimum": 1},
+    }
+
+    _attribute_map = {
+        "max_total": {"key": "max_total", "type": "int"},
+        "max_waiting": {"key": "max_waiting", "type": "int"},
+        "max_per_cycle": {"key": "max_per_cycle", "type": "int"},
+    }
+
+    def __init__(self, *, max_total: int = 10, max_waiting: int = 3, max_per_cycle: int = 2, **kwargs: Any) -> None:
+        """
+        :keyword max_total: Most submissions not yet finished, waiting or running.
+        :paramtype max_total: int
+        :keyword max_waiting: Most submissions not yet running (\\ ``Reserved``\\ , ``Submitted``\\ ,
+         ``Waiting``\\ ).
+        :paramtype max_waiting: int
+        :keyword max_per_cycle: Most copies submitted in one cycle.
+        :paramtype max_per_cycle: int
+        """
+        super().__init__(**kwargs)
+        self.max_total = max_total
+        self.max_waiting = max_waiting
+        self.max_per_cycle = max_per_cycle
+
+
 class SandboxDownloadResponse(_serialization.Model):
     """Response containing a URL for downloading a sandbox.
 

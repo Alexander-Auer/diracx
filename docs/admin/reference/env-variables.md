@@ -55,6 +55,12 @@ Enable the AUTH router
 
 Enable the CONFIG router
 
+#### `DIRACX_SERVICE_DIRECTOR_ENABLED`
+
+*Optional*, default value: `True`
+
+Enable the DIRECTOR router
+
 #### `DIRACX_SERVICE_HEALTH_ENABLED`
 
 *Optional*, default value: `True`

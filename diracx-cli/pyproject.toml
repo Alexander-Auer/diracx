@@ -47,6 +47,8 @@ dirac = "diracx.cli:app"
 [project.entry-points."diracx.cli"]
 jobs = "diracx.cli.jobs:app"
 config = "diracx.cli.config:app"
+director = "diracx.cli.director:app"
+pilots = "diracx.cli.pilots:app"
 
 [project.entry-points."diracx.cli.internal"]
 internal = "diracx.cli.internal:app"
