@@ -68,7 +68,7 @@ A whole CE call failing (the CE unreachable, a credential missing) stops the cyc
 
 `DirectorSubmissions` has one row per copy sent: its kind (`pilot` or `push`), queue, group, VO, site, the job (push) or pilot stamp (pilot), its status and since when, the CE handle (`HandleKey`, a short unique key, and `Handle`, interCEde's handle as JSON), a reason, whether it was purged. Two columns are never shown by the API: `Handle` (it may name CE internals) and `SecretHash` (a SHA-256 of the pilot's secret; the secret itself is never stored).
 
-`ClaimKey` is unique: a push job is claimed as `push:<job id>:<reschedule counter>` before it is sent, so two cycles (of two queues, or after a crash) cannot push the same job twice. The claim is released when the row is purged, and a job DiracX rescheduled gets a new key. A job killed or matched elsewhere while it was claimed is released instead of sent.
+`ClaimKey` is unique: a push job is claimed as `job:<job id>:<reschedule counter>` before it is sent, so two cycles (of two queues, or after a crash) cannot push the same job twice. The claim is released when the row is purged, and a job DiracX rescheduled gets a new key. A job killed or matched elsewhere while it was claimed is released instead of sent.
 
 `DirectorQueueState` holds, per queue, the last cycle, the consecutive CE failures, the back-off left and the last error.
 
