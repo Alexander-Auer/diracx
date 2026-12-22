@@ -1,0 +1,6 @@
+[
+  JobName = "push-slurm-1";
+  Executable = "/bin/echo";
+  Arguments = "pushed to the Slurm stack over SSH";
+  Site = "HPC.SlurmTest.nl";
+]

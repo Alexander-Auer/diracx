@@ -1,0 +1,6 @@
+[
+  JobName = "push-htcondor-1";
+  Executable = "/bin/echo";
+  Arguments = "pushed to the HTCondor-CE stack";
+  Site = "LCG.HTCondorTest.nl";
+]

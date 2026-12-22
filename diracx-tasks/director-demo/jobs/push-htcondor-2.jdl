@@ -1,0 +1,5 @@
+[
+  JobName = "push-htcondor-2";
+  Executable = "/bin/hostname";
+  Site = "LCG.HTCondorTest.nl";
+]

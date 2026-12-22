@@ -1,0 +1,5 @@
+[
+  JobName = "fail-htcondor";
+  Executable = "/bin/false";
+  Site = "LCG.HTCondorTest.nl";
+]

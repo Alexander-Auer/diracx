@@ -20,7 +20,8 @@ export OTEL_METRIC_EXPORT_INTERVAL=5000   # see the metrics within seconds
 pixi run -e default-gubbins local-start
 ```
 
-- Grafana: <http://localhost:3000>, folder *DiracX* (anonymous admin: for
+- Grafana: <http://localhost:3001> (`GRAFANA_PORT`; 3000 is left to
+    diracx-web), folder *DiracX* (anonymous admin: for
     local use only; the ports listen on 127.0.0.1).
 - Prometheus: <http://localhost:9090>, e.g.
     `curl -s 'http://localhost:9090/api/v1/query?query=director_submissions_total'`.

@@ -229,6 +229,8 @@ async def test_a_queue_cycle_submits_and_reports(settings, config, dbs, fake_ce)
     summary = await run_cycle(task, settings, config, dbs)
 
     assert summary["submitted"] == {"pilot": 2}
+    # The time the cycle held the queue's lock, which the scaling check reads
+    assert 0 <= summary["duration_s"] < 60
     assert len(fake_ce._jobs) == 2
     after = metric_value(
         "director_submissions_total", queue="q1", mode="pilot", outcome="submitted"

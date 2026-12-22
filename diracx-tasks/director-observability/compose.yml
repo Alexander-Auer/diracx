@@ -4,7 +4,8 @@
 #   docker compose -f diracx-tasks/director-observability/compose.yml up -d --wait
 #
 # Then start local-start *without* --otel, with the variables of README.md.
-# Grafana: http://localhost:3000 (anonymous admin, local use only).
+# Grafana: http://localhost:3001 (anonymous admin, local use only); 3000 is
+# left to diracx-web, the only web origin DiracX allows (CORS).
 # Prometheus: http://localhost:9090.
 #
 # DIRACX_DASHBOARDS is the folder of dashboards to provision; by default the
@@ -46,7 +47,7 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ${DIRACX_DASHBOARDS:-../../../diracx-charts/diracx/dashboards}:/var/lib/grafana/dashboards/diracx:ro
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
     depends_on:
       - prometheus
     healthcheck:

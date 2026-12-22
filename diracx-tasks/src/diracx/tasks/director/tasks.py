@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import dataclasses
 import logging
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
@@ -209,8 +210,10 @@ class DirectorQueueCycleTask(BaseTask):
             **kwargs: Unused.
 
         Returns:
-            A summary of what the cycle did.
+            A summary of what the cycle did, with its duration: the cycle holds
+            the queue's lock from ``duration_s`` before it logs the summary.
         """
+        started = time.monotonic()
         queues_file = _queues(settings)
         if queues_file is None:
             return {"skipped": "no usable queue file"}
@@ -273,6 +276,7 @@ class DirectorQueueCycleTask(BaseTask):
             "changed": report.changed,
             "purged": report.purged,
             "error": report.error,
+            "duration_s": round(time.monotonic() - started, 3),
         }
         logger.info(
             "Director cycle of %s: %s",

@@ -1,0 +1,5 @@
+[
+  JobName = "pilot-bait-1";
+  Executable = "/bin/echo";
+  Arguments = "no Site: only a pilot could take it";
+]
