@@ -63,7 +63,7 @@ The panels have a description (the `i` icon next to their title) explaining what
 
 ## DiracX Director
 
-Only useful when the director runs ([`DIRACX_DIRECTOR_ENABLED`](../../reference/env-variables.md#diracx_director_enabled) set to `true`).
+Only useful when the director runs (see [Run the director](../run-the-director.md)).
 
 | Row       | Use it to...                                                                                                                                                                     |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

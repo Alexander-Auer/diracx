@@ -138,6 +138,7 @@ nav:
       - Upgrading: admin/how-to/upgrading.md
       - Rotate a secret: admin/how-to/rotate-a-secret.md
       - Make a release: admin/how-to/make-a-release.md
+      - Run the director: admin/how-to/run-the-director.md
       - Tasks:
         - admin/how-to/tasks/index.md
         - Configure: admin/how-to/tasks/configure.md
@@ -262,6 +263,7 @@ nav:
               - Class details: dev/explanations/tasks/class-details.md
               - Broker lifecycle: dev/explanations/tasks/broker-lifecycle.md
               - Dummy compute backend: dev/explanations/tasks/dummy-compute-backend.md
+          - Director: dev/explanations/director.md
           - Transformation System:
               - Packer: dev/explanations/transformation-system/packer.md
       - Frontend:
